@@ -93,7 +93,7 @@ export function recordQuiz(
 export function recordCustomQuiz(
   questions: QuizQuestion[],
   answers: Record<string, number | undefined>,
-  meta: { difficulty: Difficulty; exam?: string; level?: string; marking?: Marking },
+  meta: { difficulty: Difficulty | "mixed"; exam?: string; level?: string; marking?: Marking },
 ) {
   const groups = new Map<string, QuizQuestion[]>();
   for (const q of questions) {
@@ -108,7 +108,7 @@ export function recordCustomQuiz(
       id: newId("cq"),
       subjectName: first.subjectLabel as string,
       topicName: first.topicId,
-      difficulty: meta.difficulty,
+      difficulty: meta.difficulty === "mixed" ? first.difficulty : meta.difficulty,
       ...tally(qs, answers, meta.marking),
       total: qs.length,
       takenAt,

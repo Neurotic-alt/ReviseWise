@@ -1,3 +1,4 @@
+import { PDFDocument } from "pdf-lib";
 import { unzipSync, strFromU8 } from "fflate";
 import { XMLParser } from "fast-xml-parser";
 import { MATERIAL_BUCKET, fileMime, validateMaterial, relevantText, type ModelAttachment } from "./materials";
@@ -37,6 +38,20 @@ export function extractWord(bytes: Uint8Array) {
   visit(tree);
   return paragraphs.map((p,i) => `[Paragraph ${i+1}] ${p}`).join("\n");
 }
+/** Preserve original page ranges while splitting PDFs into 20-page payloads. */
+export async function splitPdf(bytes: Uint8Array, name: string): Promise<ModelAttachment[]> {
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  const pages = pdf.getPageCount();
+  if (pages > 100) throw new Error("PDFs may contain at most 100 pages. Split this PDF before uploading.");
+  const chunks: ModelAttachment[] = [];
+  for (let start = 0; start < pages; start += 20) {
+    const part = await PDFDocument.create();
+    const indices = Array.from({ length: Math.min(20, pages - start) }, (_, i) => start + i);
+    for (const page of await part.copyPages(pdf, indices)) part.addPage(page);
+    chunks.push({ name: `${name} (original pages ${start + 1}–${Math.min(start + 20, pages)})`, mime: "application/pdf", data: Buffer.from(await part.save()).toString("base64") });
+  }
+  return chunks;
+}
 export async function loadMaterials(db: SupabaseClient<Database>, uid: string, paths: string[], question: string): Promise<ModelAttachment[]> {
   const out: ModelAttachment[] = [];
   let total = 0;
@@ -52,6 +67,7 @@ export async function loadMaterials(db: SupabaseClient<Database>, uid: string, p
     if (total > 18 * 1024 * 1024) throw new Error("Selected files exceed 18 MB. Choose fewer files.");
     const bytes = new Uint8Array(await data.arrayBuffer());
     assertSignature(bytes, mime);
+    if (mime === "application/pdf") { out.push(...await splitPdf(bytes, name)); continue; }
     if (mime === "text/plain" || mime.includes("wordprocessingml")) {
       const raw = mime === "text/plain" ? new TextDecoder().decode(bytes) : extractWord(bytes);
       if (!raw.trim()) throw new Error("No text found; upload a PDF or photo instead.");

@@ -37,6 +37,9 @@ import { newId } from "@/lib/planner";
 import { useStore } from "@/lib/store";
 import { askTutorFn } from "@/lib/tutor.functions";
 import { MAX_HISTORY_MESSAGES, MAX_QUESTION_CHARS } from "@/lib/tutor-prompt";
+import { MaterialPanel } from "@/components/app/MaterialPanel";
+import { askMaterialFn } from "@/lib/materials.functions";
+import { EXPLANATION_MODES, type ExplanationMode } from "@/lib/tutor-prompt";
 import { cn } from "@/lib/utils";
 
 interface CompanionSearch {
@@ -101,6 +104,10 @@ const MODE_ICONS: Record<CompanionMode, typeof Bot> = {
 function CompanionPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/companion" });
+  const askMaterial = useServerFn(askMaterialFn);
+  const [explanationMode, setExplanationMode] = useState<ExplanationMode>("detailed");
+  const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const askTutor = useServerFn(askTutorFn);
   const [choice, setChoice] = useStudyChoice({
     subject: search.subject,
@@ -127,7 +134,7 @@ function CompanionPage() {
 
   const send = async (text: string, sendMode: CompanionMode = mode, given?: SendTarget) => {
     const trimmed = text.trim();
-    if (pendingRef.current || (!trimmed && sendMode !== "practice")) return;
+    if (uploadBusy || pendingRef.current || (!trimmed && sendMode !== "practice" && !selectedMaterials.length)) return;
     const target = given ?? currentTarget();
     if (!target) return;
     const sendSubject = target.subjectId;
@@ -135,12 +142,12 @@ function CompanionPage() {
       ...(sendSubject ? { subjectId: sendSubject } : { subjectLabel: target.subjectName }),
       ...(target.topicName ? { topicLabel: target.topicName } : {}),
     };
-    const studentText = (trimmed || "Give me a practice question").slice(0, MAX_QUESTION_CHARS);
+    const studentText = (trimmed || (selectedMaterials.length ? "Explain this uploaded page." : "Give me a practice question")).slice(0, MAX_QUESTION_CHARS);
     const previous = chatStore.get();
     const turn = previous.filter((m) => m.role === "companion").length;
     setMessages((prev) => [
       ...prev,
-      { id: newId("m"), role: "student", text: studentText, mode: sendMode, ...labels },
+      { id: newId("m"), role: "student", text: studentText, mode: sendMode, materialPaths: selectedMaterials, ...labels },
     ]);
     logCompanionQuestion();
     setInput("");
@@ -155,9 +162,9 @@ function CompanionPage() {
     });
     let reply: Omit<ChatMessage, "id">;
     try {
-      const result = await askTutor({
-        data: {
+      const request = {
           question: studentText,
+          explanationMode,
           ...(sendSubject ? { subjectId: sendSubject } : {}),
           subjectName: target.subjectName,
           ...(target.topicName ? { topicName: target.topicName } : {}),
@@ -170,12 +177,17 @@ function CompanionPage() {
             language: s.language,
             explanationStyle: s.explanationStyle,
           },
-          history: previous.slice(-MAX_HISTORY_MESSAGES).map((m) => ({
+          history: previous.filter(m => !m.isDemo && (!selectedMaterials.length || (m.materialPaths?.some(p => selectedMaterials.includes(p)) ?? false))).slice(-MAX_HISTORY_MESSAGES).map((m) => ({
             role: m.role,
-            text: (m.practice ? `${m.text}\n${m.practice.prompt}` : m.text).slice(0, 4000),
+            text: (m.practice ? `${m.text}\n${m.practice.prompt}` : m.text).slice(0, MAX_QUESTION_CHARS),
           })),
-        },
-      });
+      };
+      const result = selectedMaterials.length
+        ? await askMaterial({ data: { request, paths: selectedMaterials } })
+        : await askTutor({ data: request });
+      if (!result.ok && selectedMaterials.length) throw new Error("Material analysis failed");
+      if ("notices" in result && Array.isArray(result.notices)) result.notices.forEach(n => toast.info(String(n)));
+
       reply = result.ok
         ? {
             role: "companion",
@@ -183,10 +195,15 @@ function CompanionPage() {
             mode: sendMode,
             ...labels,
             question: studentText,
+            materialPaths: selectedMaterials,
             ...(result.practice ? { practice: result.practice } : {}),
           }
         : sample();
     } catch {
+      if (selectedMaterials.length) {
+        toast.error("Couldn't analyse your materials. Your files are saved; please retry your question.");
+        setInput(studentText); pendingRef.current = false; setPending(false); return;
+      }
       reply = sample();
     }
     setMessages((prev) => [...prev, { id: newId("m"), ...reply }]);
@@ -235,7 +252,7 @@ function CompanionPage() {
         description="Choose a subject and a mode, then ask your question."
         actions={
           messages.length > 0 && (
-            <Button variant="outline" size="sm" onClick={() => chatStore.set(() => [])}>
+            <Button variant="outline" size="sm" onClick={() => { chatStore.set(() => []); setSelectedMaterials([]); }}>
               <RotateCcw /> New chat
             </Button>
           )
@@ -255,6 +272,13 @@ function CompanionPage() {
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <aside className="surface-card h-fit space-y-5 p-4">
+          <MaterialPanel selected={selectedMaterials} onSelect={setSelectedMaterials} onAction={prompt => void send(prompt, "explain")} disabled={pending || uploadBusy} onBusy={setUploadBusy} />
+          <div className="space-y-2">
+            <label htmlFor="explanation-depth" className="text-xs font-medium text-muted-foreground">Explanation depth</label>
+            <select id="explanation-depth" value={explanationMode} onChange={e => setExplanationMode(e.target.value as ExplanationMode)} className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm">
+              {EXPLANATION_MODES.map((m,i) => <option key={m} value={m}>{["Quick Answer", "Detailed Explanation", "Teach Me", "Exam Preparation"][i]}</option>)}
+            </select>
+          </div>
           <StudyContextFields choice={choice} onChange={setChoice} topicOptional layout="stack" />
           <div>
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -321,7 +345,7 @@ function CompanionPage() {
                     <button
                       key={p}
                       type="button"
-                      disabled={pending}
+                      disabled={pending || uploadBusy}
                       onClick={() => void send(p)}
                       className="rounded-full border px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
                     >
@@ -335,7 +359,7 @@ function CompanionPage() {
                 <Message
                   key={m.id}
                   message={m}
-                  disabled={pending}
+                  disabled={pending || uploadBusy}
                   onAction={(actionMode) => {
                     if (!m.question) return;
                     const subjectName = m.subjectLabel ?? (m.subjectId ? getSubject(m.subjectId).name : "");
@@ -375,7 +399,7 @@ function CompanionPage() {
                   <button
                     key={a.mode}
                     type="button"
-                    disabled={pending || (!quickTarget && a.mode !== "practice")}
+                    disabled={pending || uploadBusy || (!quickTarget && a.mode !== "practice")}
                     onClick={() => void send(quickTarget, a.mode)}
                     className="inline-flex items-center gap-1.5 rounded-full border bg-surface px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -398,7 +422,7 @@ function CompanionPage() {
                 }}
                 rows={1}
                 placeholder={
-                  mode === "practice"
+                  selectedMaterials.length ? "Ask about this page or your selected notes…" : mode === "practice"
                     ? "Name a topic to be tested on, or just press send…"
                     : "Type or paste what you're studying…"
                 }
@@ -410,7 +434,7 @@ function CompanionPage() {
                 variant="hero"
                 size="icon"
                 className="size-11 shrink-0"
-                disabled={pending}
+                disabled={pending || uploadBusy}
                 aria-label="Send"
               >
                 <Send />

@@ -15,12 +15,13 @@ export const uploadMaterialFn = createServerFn({ method: "POST" }).middleware([r
     if (error) throw new Error(error);
     return file;
   }).handler(async ({ data: file, context }): Promise<StudyMaterial> => {
-    const { assertSignature, extractWord } = await import("./materials.server");
+    const { assertSignature, extractWord, splitPdf } = await import("./materials.server");
     const mime = fileMime(file.name);
     if (!mime) throw new Error("Unsupported file.");
     const bytes = new Uint8Array(await file.arrayBuffer());
     assertSignature(bytes, mime);
     if (mime.includes("wordprocessingml")) extractWord(bytes);
+    if (mime === "application/pdf") await splitPdf(bytes, file.name);
     const existing = await context.supabase.storage.from(MATERIAL_BUCKET).list(context.userId, { limit: 51 });
     if (existing.error) throw new Error("File storage is unavailable.");
     if ((existing.data?.length ?? 0) >= 50) throw new Error("Your library holds 50 files. Remove one before uploading.");

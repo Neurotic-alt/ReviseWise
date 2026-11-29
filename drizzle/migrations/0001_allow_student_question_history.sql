@@ -1,0 +1,2 @@
+ALTER TABLE public.student_data DROP CONSTRAINT student_data_key_check;
+ALTER TABLE public.student_data ADD CONSTRAINT student_data_key_check CHECK (key = ANY (ARRAY['tasks','exams','quiz-attempts','custom-quiz-attempts','settings','activity','mission-days','companion-chat','question-history']::text[]));

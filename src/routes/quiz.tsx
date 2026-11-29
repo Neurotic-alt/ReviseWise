@@ -252,7 +252,7 @@ function QuizStudio() {
       });
     }
     recordCustomQuiz(questions, answers, {
-      difficulty: difficulty === "mixed" ? "medium" : difficulty,
+      difficulty,
       exam,
       level: choice.level,
       marking: quizMarking,
@@ -286,7 +286,7 @@ function QuizStudio() {
             <StudyContextFields choice={choice} onChange={setChoice} />
             {sourcePaths.length > 0 && <p className="text-sm text-primary-glow">Quiz from your selected study materials</p>}
             <div className="flex items-center justify-between gap-3"><span className="text-sm">Adaptive difficulty</span><Switch checked={adaptive} onCheckedChange={setAdaptive} aria-label="Adaptive difficulty" /></div>
-            {adaptive && choice.subject !== "other" && <p className="text-xs text-muted-foreground">{adaptiveDifficulty(quizAttemptsStore.get(), choice.subject as SubjectId, choice.topic).reason}</p>}
+            {adaptive && choice.subject !== "__custom" && <p className="text-xs text-muted-foreground">{adaptiveDifficulty(quizAttemptsStore.get(), choice.subject as SubjectId, choice.topic).reason}</p>}
             <Field label="Difficulty">
               <Segmented
                 options={[...DIFFICULTIES, "mixed"].map((d) => ({
@@ -400,6 +400,18 @@ function QuizStudio() {
         </Card>
       )}
 
+      {phase === "results" && <section className="mb-6 max-w-3xl space-y-2" aria-label="Topic performance">
+        <h2 className="text-lg font-semibold">Topic performance</h2>
+        {[...new Set(questions.map(q => q.topicId))].map(topic => {
+          const qs = questions.filter(q => q.topicId === topic);
+          const first = qs[0]; if (!first) return null;
+          const score = markQuiz(qs, answers, quizMarking);
+          return <div key={topic} className="flex flex-wrap justify-between gap-2 border-b py-2 text-sm">
+            <span>{first.subjectLabel ? topic : getTopicName(first.subjectId, topic)}</span>
+            <span className="text-muted-foreground">{score.correct}/{qs.length} correct · {score.wrong > 0 || score.unanswered > 0 ? "Review the worked solutions" : "All correct"}</span>
+          </div>;
+        })}
+      </section>}
       {phase !== "setup" && (
         <div className="max-w-3xl space-y-4">
           {questions.map((q, qi) => (

@@ -82,7 +82,7 @@ describe("AI quiz prompt and parsing", () => {
 
   it("labels questions on a typed subject", () => {
     const raw = JSON.stringify({
-      questions: [{ topicIndex: 0, prompt: "Q?", options: ["a", "b", "c", "d"], answerIndex: 2, explanation: "e" }],
+      questions: [{ topicIndex: 0, prompt: "Q?", options: ["a", "b", "c", "d"], answerIndex: 2, steps: ["Identify the rule", "Apply it"], explanation: "e" }],
     });
     const [q] = parseQuizReply(raw, [topic], 5);
     expect(q?.subjectLabel).toBe("Accountancy");

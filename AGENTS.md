@@ -41,3 +41,5 @@ use the editor.
 - Domain rules (quiz generation/scoring, planner dates, revision flags) live as pure functions in `src/lib/*.ts` with tests in `src/test/`; why: keeps rules testable apart from the UI.
 - Colours, gradients and subject colours are tokens in `src/styles.css`; subject classes come from `SUBJECT_STYLES`; why: Tailwind only keeps literal class names and theming stays in one place.
 - App code reaches the account backend only through `backend()` in `src/lib/data/backend.ts`, which returns null (guest mode) when the generated client can't be created; why: a build missing its connection settings must still load instead of crashing.
+- Study files live in the private `study-materials` bucket under `<user id>/`, and are read only server-side through `requireSupabaseAuth` functions in `src/lib/materials.functions.ts`; why: each student can reach only their own files and the AI key stays on the server.
+- Quizzes are generated in batches of at most 5 (`src/lib/quiz-upgrade.ts`), deduplicated, and never start short; why: large quizzes stay within model time limits and never silently return fewer questions.

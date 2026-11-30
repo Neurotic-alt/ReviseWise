@@ -31,12 +31,12 @@ export const Route = createFileRoute("/planner")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Revision Planner — ReviseWise" },
+      { title: "Revision Planner — Cognexa" },
       {
         name: "description",
         content: "Plan your week of revision, track completed study tasks and count down to exams.",
       },
-      { property: "og:title", content: "Revision Planner — ReviseWise" },
+      { property: "og:title", content: "Revision Planner — Cognexa" },
       {
         property: "og:description",
         content: "A weekly revision calendar with study tasks, subjects and exam countdowns.",

@@ -14,15 +14,15 @@ export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Sign in — ReviseWise" },
+      { title: "Sign in — Cognexa" },
       {
         name: "description",
-        content: "Sign in to ReviseWise to save your tasks, revision plans, quiz scores and chats.",
+        content: "Sign in to Cognexa to save your tasks, revision plans, quiz scores and chats.",
       },
-      { property: "og:title", content: "Sign in — ReviseWise" },
+      { property: "og:title", content: "Sign in — Cognexa" },
       {
         property: "og:description",
-        content: "Save your study progress to your ReviseWise account.",
+        content: "Save your study progress to your Cognexa account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

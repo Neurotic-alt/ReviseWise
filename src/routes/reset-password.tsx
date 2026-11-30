@@ -11,11 +11,11 @@ export const Route = createFileRoute("/reset-password")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Choose a new password — ReviseWise" },
+      { title: "Choose a new password — Cognexa" },
       { name: "robots", content: "noindex" },
-      { name: "description", content: "Set a new password for your ReviseWise account." },
-      { property: "og:title", content: "Choose a new password — ReviseWise" },
-      { property: "og:description", content: "Set a new password for your ReviseWise account." },
+      { name: "description", content: "Set a new password for your Cognexa account." },
+      { property: "og:title", content: "Choose a new password — Cognexa" },
+      { property: "og:description", content: "Set a new password for your Cognexa account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

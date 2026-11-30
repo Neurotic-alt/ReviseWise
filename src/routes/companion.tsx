@@ -76,13 +76,13 @@ export const Route = createFileRoute("/companion")({
   },
   head: () => ({
     meta: [
-      { title: "AI Study Companion — ReviseWise" },
+      { title: "AI Study Companion — Cognexa" },
       {
         name: "description",
         content:
           "Ask an AI tutor for explanations, hints, summaries or practice questions in any subject.",
       },
-      { property: "og:title", content: "AI Study Companion — ReviseWise" },
+      { property: "og:title", content: "AI Study Companion — Cognexa" },
       {
         property: "og:description",
         content: "An AI study companion for explanations, hints, summaries and practice.",

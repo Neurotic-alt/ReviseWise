@@ -9,11 +9,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * ReviseWise design system — clean neutrals and soft tints.
- * 60% Soft Lavender Blush (#D8A7CB) and warm pink/gold atmosphere,
- * 30% Iridescent Magenta (#E8327E) actions and active states,
- * 10% Holographic Gold (#FFE37E) badges, streaks and highlights.
- * Deep plum foregrounds keep every glass surface readable.
+ * Cognexa design system — warm cream, ivory surfaces, deep muted green accents.
  */
 
 @theme inline {
@@ -83,24 +79,24 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: #f7f7f4;
-  --surface: #fafaf8;
-  --foreground: #292c30;
-  --card: #ffffff;
+  --radius: 0.625rem;
+  --background: #f7f3eb;
+  --surface: #fffcf7;
+  --foreground: #292924;
+  --card: #fffcf7;
   --card-foreground: var(--foreground);
-  --card-elevated: #f1f2f0;
-  --popover: #ffffff;
+  --card-elevated: #f3eee4;
+  --popover: #fffcf7;
   --popover-foreground: var(--foreground);
-  --primary: #425d55;
+  --primary: #3d4a40;
   --primary-foreground: #ffffff;
-  --primary-glow: #355248;
-  --secondary: #edece8;
+  --primary-glow: #334037;
+  --secondary: #efe9de;
   --secondary-foreground: var(--foreground);
-  --muted: #f0f0ed;
-  --muted-foreground: #62676b;
-  --accent: #eee9df;
-  --accent-foreground: #4e4941;
+  --muted: #f1ebe0;
+  --muted-foreground: #77736b;
+  --accent: #ebe4d6;
+  --accent-foreground: #4a463e;
   --gold: #efe6ce;
   --gold-foreground: #62502e;
   --lavender-blush: #eae7ed;
@@ -114,8 +110,8 @@
   --google: #131314;
   --google-border: #8e918f;
   --google-foreground: #e3e3e3;
-  --border: #dddfda;
-  --input: #c9cdc6;
+  --border: #ded8cd;
+  --input: #d3ccbf;
   --ring: var(--primary);
   --chart-1: #527063;
   --chart-2: #607c98;
@@ -128,20 +124,20 @@
   --subject-4: #8b704e;
   --subject-5: #96686c;
   --subject-6: #587383;
-  --sidebar: #f0f1ec;
+  --sidebar: #ede7dc;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #e5e9e1;
-  --sidebar-accent-foreground: var(--primary-glow);
+  --sidebar-accent: #e2dccf;
+  --sidebar-accent-foreground: #292924;
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --gradient-primary: linear-gradient(var(--primary), var(--primary));
-  --gradient-soft: linear-gradient(120deg, #f1f3ee, #f4f0e9);
+  --gradient-soft: linear-gradient(120deg, #f3eee4, #f7f3eb);
   --gradient-glass: none;
   --gradient-page: none;
-  --shadow-card: 0 2px 10px -6px #292c3020;
-  --shadow-glow: 0 3px 12px -8px #292c3030;
+  --shadow-card: 0 1px 2px #29292408, 0 4px 14px -8px #2929241f;
+  --shadow-glow: 0 4px 14px -8px #3d4a4040;
 }
 
 @layer base {
@@ -167,7 +163,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
   }
 
   ::selection {

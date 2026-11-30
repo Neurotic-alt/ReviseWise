@@ -36,13 +36,13 @@ export const Route = createFileRoute("/settings")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Settings — ReviseWise" },
+      { title: "Settings — Cognexa" },
       {
         name: "description",
         content:
-          "Manage your ReviseWise profile, language, learning preferences, account and privacy.",
+          "Manage your Cognexa profile, language, learning preferences, account and privacy.",
       },
-      { property: "og:title", content: "Settings — ReviseWise" },
+      { property: "og:title", content: "Settings — Cognexa" },
       {
         property: "og:description",
         content: "Profile, language, learning preferences, account and privacy settings.",
@@ -95,7 +95,7 @@ function SettingsPage() {
   const settings = useStore(settingsStore);
   return (
     <>
-      <PageHeader title="Settings" description="Make ReviseWise work the way you learn." />
+      <PageHeader title="Settings" description="Make Cognexa work the way you learn." />
       {settings ? <SettingsForm initial={settings} /> : <LoadingBlock rows={6} />}
     </>
   );
@@ -253,7 +253,7 @@ function SettingsForm({ initial }: { initial: StudentSettings }) {
           <SwitchRow
             id="analytics"
             label="Share anonymous usage data"
-            hint="Help improve ReviseWise. Never includes your name or answers."
+            hint="Help improve Cognexa. Never includes your name or answers."
             checked={form.shareAnonymousAnalytics}
             onChange={(v) => set("shareAnonymousAnalytics", v)}
           />
@@ -280,7 +280,7 @@ function SettingsForm({ initial }: { initial: StudentSettings }) {
               </AlertDialogTrigger>
               <AlertDialogContent className="bg-card">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Reset all ReviseWise data?</AlertDialogTitle>
+                  <AlertDialogTitle>Reset all Cognexa data?</AlertDialogTitle>
                   <AlertDialogDescription>
                     This can't be undone. Everything you've added in this browser will be removed.
                   </AlertDialogDescription>

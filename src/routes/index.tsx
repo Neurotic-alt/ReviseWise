@@ -44,13 +44,13 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Dashboard — ReviseWise" },
+      { title: "Dashboard — Cognexa" },
       {
         name: "description",
         content:
-          "Your ReviseWise dashboard: today's study tasks, upcoming revision, quiz results and progress.",
+          "Your Cognexa dashboard: today's study tasks, upcoming revision, quiz results and progress.",
       },
-      { property: "og:title", content: "Dashboard — ReviseWise" },
+      { property: "og:title", content: "Dashboard — Cognexa" },
       {
         property: "og:description",
         content:

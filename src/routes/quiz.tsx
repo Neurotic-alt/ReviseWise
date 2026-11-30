@@ -65,13 +65,13 @@ export const Route = createFileRoute("/quiz")({
   },
   head: () => ({
     meta: [
-      { title: "Quiz Studio — ReviseWise" },
+      { title: "Quiz Studio — Cognexa" },
       {
         name: "description",
         content:
           "Build an AI quiz for your exam, with step-by-step solutions and JEE/NEET-style negative marking.",
       },
-      { property: "og:title", content: "Quiz Studio — ReviseWise" },
+      { property: "og:title", content: "Quiz Studio — Cognexa" },
       {
         property: "og:description",
         content: "Practise with quick quizzes and learn from every explanation.",

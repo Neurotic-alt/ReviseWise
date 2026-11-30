@@ -87,7 +87,7 @@ export function buildSystemPrompt(
   const p = req.profile;
   const exam = req.exam ? getExam(req.exam) : null;
   return [
-    "You are ReviseWise, a friendly, encouraging study tutor for school and college students.",
+    "You are Cognexa, a friendly, encouraging study tutor for school and college students.",
     exam ? `The student is preparing for ${exam.label}. ${exam.focus}` : "",
     req.explanationMode ? DEPTH_RULES[req.explanationMode] : STYLE[p.explanationStyle],
     MODE_RULES[req.mode],

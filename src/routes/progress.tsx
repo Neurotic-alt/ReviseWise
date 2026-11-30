@@ -55,13 +55,13 @@ export const Route = createFileRoute("/progress")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "My Progress — ReviseWise" },
+      { title: "My Progress — Cognexa" },
       {
         name: "description",
         content:
           "Your quiz analytics: accuracy rate, exam marks, topic performance and what to revise next.",
       },
-      { property: "og:title", content: "My Progress — ReviseWise" },
+      { property: "og:title", content: "My Progress — Cognexa" },
       {
         property: "og:description",
         content: "Quiz accuracy, marks and topic-by-topic performance from your saved quizzes.",

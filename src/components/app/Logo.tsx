@@ -9,7 +9,7 @@ export function Logo({ compact = false, className }: { compact?: boolean; classN
       </span>
       {!compact && (
         <span className="font-display text-lg font-semibold tracking-tight">
-          Revise<span className="text-gradient-primary">Wise</span>
+          Cog<span className="text-gradient-primary">nexa</span>
         </span>
       )}
     </div>

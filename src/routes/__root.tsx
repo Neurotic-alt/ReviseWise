@@ -86,14 +86,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ReviseWise — AI learning companion for students" },
+      { title: "Cognexa — AI learning companion for students" },
       {
         name: "description",
         content:
-          "ReviseWise helps students aged 13–18 plan revision, practise with quizzes and track progress.",
+          "Cognexa helps students aged 13–18 plan revision, practise with quizzes and track progress.",
       },
       { name: "theme-color", content: "#D8A7CB" },
-      { property: "og:title", content: "ReviseWise — AI learning companion for students" },
+      { property: "og:title", content: "Cognexa — AI learning companion for students" },
       {
         property: "og:description",
         content: "Plan revision, practise with quizzes and track your learning progress.",

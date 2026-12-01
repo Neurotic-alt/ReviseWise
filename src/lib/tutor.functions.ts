@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { SUBJECTS } from "./data/subjects";
 import { EXAM_IDS, MAX_CUSTOM_CHARS } from "./study-context";
@@ -32,8 +33,9 @@ export type AskTutorResult =
   | { ok: true; text: string; practice?: QuizQuestion; route: "gemini" | "gateway" }
   | { ok: false; error: "unavailable" | "bad-practice" };
 
-/** Asks the AI tutor (Gemini). Public: no sign-in exists yet, inputs are validated and capped. */
+/** Asks the AI tutor (Gemini). Signed-in students only, so visitors cannot spend AI credits. */
 export const askTutorFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => tutorInputSchema.parse(data))
   .handler(async ({ data }): Promise<AskTutorResult> => {
     const { askTutor } = await import("./tutor.server");

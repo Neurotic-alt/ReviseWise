@@ -43,3 +43,4 @@ use the editor.
 - App code reaches the account backend only through `backend()` in `src/lib/data/backend.ts`, which returns null (guest mode) when the generated client can't be created; why: a build missing its connection settings must still load instead of crashing.
 - Study files live in the private `study-materials` bucket under `<user id>/`, and are read only server-side through `requireSupabaseAuth` functions in `src/lib/materials.functions.ts`; why: each student can reach only their own files and the AI key stays on the server.
 - Quizzes are generated in batches of at most 5 (`src/lib/quiz-upgrade.ts`), deduplicated, and never start short; why: large quizzes stay within model time limits and never silently return fewer questions.
+- Live AI server functions (Companion, Quiz Studio, materials) require sign-in via requireSupabaseAuth; why: visitors must not spend metered AI credits.

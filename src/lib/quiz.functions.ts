@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { SUBJECTS } from "./data/subjects";
 import { buildQuizPrompt, parseQuizReply, type QuizTopicRequest } from "./quiz-ai";
@@ -29,8 +30,9 @@ export const quizInputSchema = z.object({
 
 export type GenerateQuizResult = { ok: true; questions: QuizQuestion[] } | { ok: false };
 
-/** Generates a live AI quiz. Public: no sign-in yet; inputs validated and capped. */
+/** Generates a live AI quiz. Signed-in students only, so visitors cannot spend AI credits. */
 export const generateQuizFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => quizInputSchema.parse(data))
   .handler(async ({ data }): Promise<GenerateQuizResult> => {
     const topics: QuizTopicRequest[] = data.topics;

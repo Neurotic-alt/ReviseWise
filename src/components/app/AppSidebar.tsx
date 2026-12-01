@@ -27,12 +27,12 @@ import {
 import { Logo } from "./Logo";
 
 export const NAV_ITEMS = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "AI Companion", url: "/companion", icon: Bot },
-  { title: "Quiz Studio", url: "/quiz", icon: ListChecks },
-  { title: "Revision Planner", url: "/planner", icon: CalendarDays },
-  { title: "My Progress", url: "/progress", icon: BarChart3 },
-  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Dashboard", url: "/", icon: LayoutDashboard, tour: "dashboard" },
+  { title: "AI Companion", url: "/companion", icon: Bot, tour: "companion" },
+  { title: "Quiz Studio", url: "/quiz", icon: ListChecks, tour: "quiz" },
+  { title: "Revision Planner", url: "/planner", icon: CalendarDays, tour: "planner" },
+  { title: "My Progress", url: "/progress", icon: BarChart3, tour: "progress" },
+  { title: "Settings", url: "/settings", icon: Settings, tour: "settings" },
 ] as const;
 
 export function AppSidebar() {
@@ -59,7 +59,7 @@ export function AppSidebar() {
                       tooltip={item.title}
                       className="h-10 rounded-lg text-sidebar-foreground transition-colors data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground data-[active=true]:shadow-glow data-[active=true]:[&_svg]:text-primary-foreground"
                     >
-                      <Link to={item.url} onClick={() => setOpenMobile(false)}>
+                      <Link to={item.url} data-tour={item.tour} onClick={() => setOpenMobile(false)}>
                         <item.icon />
                         <span>{item.title}</span>
                       </Link>

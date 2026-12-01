@@ -31,3 +31,7 @@
 - [x] Notes quizzes and adaptive practice from saved attempts
 - [x] Regression and signed-in feature verification; report limitations
 - [x] Apply the user's clean neutral and soft tint palette across existing and new screens
+
+## Stopped on request (16:19 UTC)
+- [x] Intro guide: five-step tour, shown once, Restart Guide in Settings
+- [ ] Decide: keep or remove the intro guide (asked user)

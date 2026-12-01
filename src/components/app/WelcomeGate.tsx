@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { backend } from "@/lib/data/backend";
+import { IntroGuide } from "./IntroGuide";
 import { Logo } from "./Logo";
 
 const GUEST_KEY = "cognexa-guest";
@@ -27,7 +28,14 @@ export function WelcomeGate({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (OPEN_PATHS.includes(pathname) || state === "in") return <>{children}</>;
+  if (OPEN_PATHS.includes(pathname)) return <>{children}</>;
+  if (state === "in")
+    return (
+      <>
+        {children}
+        <IntroGuide />
+      </>
+    );
   if (state === "checking")
     return (
       <div className="flex min-h-[60vh] items-center justify-center" aria-label="Loading">

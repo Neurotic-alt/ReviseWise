@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Globe, Lock, Save, ShieldCheck, SlidersHorizontal, Trash2, User } from "lucide-react";
+import { Compass, Globe, Lock, Save, ShieldCheck, SlidersHorizontal, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -28,6 +28,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { LoadingBlock, PageHeader } from "@/components/app/common";
 import { settingsStore } from "@/lib/data/stores";
+import { restartIntro } from "@/lib/intro";
 import type { StudentSettings } from "@/lib/data/types";
 import { resetAllStores, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -225,6 +226,17 @@ function SettingsForm({ initial }: { initial: StudentSettings }) {
             checked={form.reminders}
             onChange={(v) => set("reminders", v)}
           />
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium">Intro guide</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Show the five-step tour of Cognexa again.
+              </p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => restartIntro()}>
+              <Compass /> Restart Guide
+            </Button>
+          </div>
         </div>
       </Section>
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { Logo } from "./Logo";
+import { WelcomeGate } from "./WelcomeGate";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -17,7 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo className="md:hidden" />
           </header>
           <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            {children}
+            <WelcomeGate>{children}</WelcomeGate>
           </div>
         </SidebarInset>
       </div>

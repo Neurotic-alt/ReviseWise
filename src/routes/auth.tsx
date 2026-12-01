@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +40,14 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Open on "Create account" from the welcome screen; send signed-in students to the dashboard.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "sign-up") setMode("sign-up");
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session) void navigate({ to: "/" });
+    });
+  }, [navigate]);
 
   const google = async () => {
     setBusy(true);

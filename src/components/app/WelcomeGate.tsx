@@ -1,0 +1,56 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { backend } from "@/lib/data/backend";
+import { Logo } from "./Logo";
+
+const GUEST_KEY = "cognexa-guest";
+const OPEN_PATHS = ["/auth", "/reset-password"];
+
+/** Shows the welcome screen until the visitor signs in or chooses guest mode. */
+export function WelcomeGate({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [state, setState] = useState<"checking" | "welcome" | "in">("checking");
+
+  useEffect(() => {
+    const guest = window.localStorage.getItem(GUEST_KEY) === "1";
+    const supabase = backend();
+    if (!supabase) { setState(guest ? "in" : "welcome"); return; }
+    void supabase.auth.getSession().then(({ data }) => {
+      setState(data.session || guest ? "in" : "welcome");
+    });
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session) setState("in");
+      else if (window.localStorage.getItem(GUEST_KEY) !== "1") setState("welcome");
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (OPEN_PATHS.includes(pathname) || state === "in") return <>{children}</>;
+  if (state === "checking")
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center" aria-label="Loading">
+        <Loader2 className="size-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+
+  const guest = () => { window.localStorage.setItem(GUEST_KEY, "1"); setState("in"); };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background p-6">
+      <div className="w-full max-w-sm rounded-2xl border bg-card p-8 text-center shadow-card">
+        <Logo className="justify-center" />
+        <h1 className="mt-6 font-display text-2xl font-semibold tracking-tight">Welcome to Cognexa</h1>
+        <p className="mt-2 text-muted-foreground">Intelligence meets education.</p>
+        <div className="mt-8 grid gap-3">
+          <Button asChild size="lg"><Link to="/auth">Sign In</Link></Button>
+          <Button asChild size="lg" variant="outline"><a href="/auth?mode=sign-up">Create Account</a></Button>
+          <Button size="lg" variant="ghost" onClick={guest}>Continue as Guest</Button>
+        </div>
+        <p className="mt-6 text-xs text-muted-foreground">
+          Guests keep progress in this browser only. Sign in to save progress, chats and private files.
+        </p>
+      </div>
+    </div>
+  );
+}

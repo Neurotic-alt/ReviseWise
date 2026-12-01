@@ -44,3 +44,4 @@ use the editor.
 - Study files live in the private `study-materials` bucket under `<user id>/`, and are read only server-side through `requireSupabaseAuth` functions in `src/lib/materials.functions.ts`; why: each student can reach only their own files and the AI key stays on the server.
 - Quizzes are generated in batches of at most 5 (`src/lib/quiz-upgrade.ts`), deduplicated, and never start short; why: large quizzes stay within model time limits and never silently return fewer questions.
 - Live AI server functions (Companion, Quiz Studio, materials) require sign-in via requireSupabaseAuth; why: visitors must not spend metered AI credits.
+- The welcome gate lives in src/components/app/WelcomeGate.tsx inside AppShell; guest choice is a localStorage flag; why: one entry point, /auth and /reset-password stay open.

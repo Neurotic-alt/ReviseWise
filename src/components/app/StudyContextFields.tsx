@@ -24,7 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /** Picker state, starting from the exam and class saved in Settings. */
-export function useStudyChoice(init: { subject?: SubjectId | undefined; topic?: string | undefined; customSubject?: string | undefined; topicOptional?: boolean }) {
+export function useStudyChoice(init: { subject?: SubjectId | undefined; topic?: string | undefined; customSubject?: string | undefined; customTopic?: string | undefined; topicOptional?: boolean }) {
   const [choice, setChoiceState] = useState<StudyChoice>(() => {
     const exam: ExamId = "cbse";
     const subject: SubjectId | typeof CUSTOM = init.customSubject ? CUSTOM : (init.subject ?? "maths");
@@ -34,8 +34,8 @@ export function useStudyChoice(init: { subject?: SubjectId | undefined; topic?: 
       level: levelFor(exam, undefined),
       subject,
       customSubject: init.customSubject ?? "",
-      topic: init.topic ?? (init.topicOptional ? ANY_TOPIC : firstTopic),
-      customTopic: "",
+      topic: init.customTopic ? CUSTOM : (init.topic ?? (init.topicOptional ? ANY_TOPIC : firstTopic)),
+      customTopic: init.customTopic ?? "",
     };
   });
 

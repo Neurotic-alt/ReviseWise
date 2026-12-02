@@ -49,6 +49,9 @@ interface QuizSearch {
   topic?: string;
   surprise?: boolean;
   materials?: string[];
+  customSubject?: string;
+  customTopic?: string;
+  count?: number;
 }
 
 export const Route = createFileRoute("/quiz")({
@@ -60,6 +63,9 @@ export const Route = createFileRoute("/quiz")({
       ...(Array.isArray(search["materials"]) ? { materials: search["materials"].filter((p): p is string => typeof p === "string" && p.length < 300).slice(0,3) } : {}),
       ...(subject ? { subject: subject.id } : {}),
       ...(topic ? { topic: topic.id } : {}),
+      ...(typeof search["customSubject"] === "string" && search["customSubject"].trim() ? { customSubject: search["customSubject"].slice(0, 80) } : {}),
+      ...(typeof search["customTopic"] === "string" && search["customTopic"].trim() ? { customTopic: search["customTopic"].slice(0, 80) } : {}),
+      ...(QUESTION_COUNTS.includes(Number(search["count"]) as never) ? { count: Number(search["count"]) } : {}),
       ...(search["surprise"] === true || search["surprise"] === "true" ? { surprise: true } : {}),
     };
   },
@@ -112,10 +118,10 @@ function QuizStudio() {
   const [sourcePaths] = useState(search.materials ?? []);
   const [generationProgress, setGenerationProgress] = useState(0);
   const [adaptive, setAdaptive] = useState(false);
-  const [choice, setChoice] = useStudyChoice({ subject: search.subject, topic: search.topic });
+  const [choice, setChoice] = useStudyChoice({ subject: search.subject, topic: search.topic, customSubject: search.customSubject, customTopic: search.customTopic });
   const [isSurprise, setIsSurprise] = useState(false);
   const [difficulty, setDifficulty] = useState<QuizDifficulty>("medium");
-  const [count, setCount] = useState<number>(5);
+  const [count, setCount] = useState<number>(search.count ?? 5);
   const [phase, setPhase] = useState<Phase>("setup");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, number | undefined>>({});

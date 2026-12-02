@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { practiceTopicFor } from "@/lib/practice-topic";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpenText,
@@ -11,6 +12,7 @@ import {
   RotateCcw,
   Send,
   Sparkles,
+  Target,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -465,6 +467,7 @@ function Message({
       </div>
     );
   }
+  const practice = practiceTopicFor(message);
   const modeLabel = COMPANION_MODES.find((m) => m.id === message.mode)?.label;
   return (
     <div className="flex gap-3">
@@ -500,6 +503,21 @@ function Message({
         )}
         <RichText text={message.text} />
         {message.practice && <PracticeCard question={message.practice} />}
+        {practice && (
+          <Link
+            to="/quiz"
+            search={{
+              ...(practice.subject ? { subject: practice.subject } : {}),
+              ...(practice.customSubject ? { customSubject: practice.customSubject } : {}),
+              ...(practice.topic ? { topic: practice.topic } : {}),
+              ...(practice.customTopic ? { customTopic: practice.customTopic } : {}),
+              count: 10,
+            }}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+          >
+            <Target className="size-3.5" /> Practice this topic
+          </Link>
+        )}
         {message.question && (
           <div className="mt-3 flex flex-wrap gap-1.5 border-t pt-3">
             {QUICK_ACTIONS.filter((a) => a.mode !== message.mode).map((a) => (

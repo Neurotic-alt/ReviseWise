@@ -45,3 +45,4 @@ use the editor.
 - Quizzes are generated in batches of at most 5 (`src/lib/quiz-upgrade.ts`), deduplicated, and never start short; why: large quizzes stay within model time limits and never silently return fewer questions.
 - Live AI server functions (Companion, Quiz Studio, materials) require sign-in via requireSupabaseAuth; why: visitors must not spend metered AI credits.
 - The welcome gate lives in src/components/app/WelcomeGate.tsx inside AppShell; guest choice is a localStorage flag; why: one entry point, /auth and /reset-password stay open.
+- Companion's "Practice this topic" topic detection is a pure keyword/topic matcher in `src/lib/practice-topic.ts` and opens /quiz via search params (customTopic, count); why: no extra AI call per answer.

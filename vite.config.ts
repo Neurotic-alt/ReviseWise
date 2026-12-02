@@ -12,11 +12,16 @@ import { loadEnv } from "vite";
 
 // Published builds have shipped without the backend address, which left sign-in broken.
 // Fill in this project's public address only when neither the environment nor .env provides one.
-// (Public value; the key itself still comes from the environment.)
+// (Public values only.)
 const PUBLIC_BACKEND_URL = "https://giexklqnmidpbprflfbl.supabase.co";
 const fileEnv = loadEnv("production", process.cwd(), "VITE_");
 if (!process.env["VITE_SUPABASE_URL"] && !fileEnv["VITE_SUPABASE_URL"]) {
   process.env["VITE_SUPABASE_URL"] = PUBLIC_BACKEND_URL;
+}
+// Publishable (anon) key: public by design and safe in browser code. Never put a service-role key here.
+const PUBLIC_BACKEND_KEY = "sb_publishable_wX6DA9FF20C7XaR3K7JBCg_ZPZ8CD8-";
+if (!process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] && !fileEnv["VITE_SUPABASE_PUBLISHABLE_KEY"]) {
+  process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] = PUBLIC_BACKEND_KEY;
 }
 
 export default defineConfig({
